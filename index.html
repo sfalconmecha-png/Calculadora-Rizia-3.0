@@ -351,12 +351,14 @@
   const ENVIO_INTL = 70;  // BRL y USD
   const ENVIO_ES = 40;    // Euros España
 
-  let rateUSD = null;
+
   let vals = { euros: null, reais: null, dollars: null };
+
+  let rateUSD = null;
 
   async function fetchUSD() {
     try {
-      const r = await fetch('https://api.frankfurter.app/latest?from=EUR&to=USD');
+      const r = await fetch('https://open.er-api.com/v6/latest/EUR');
       const d = await r.json();
       rateUSD = d.rates.USD;
       document.getElementById('usd-sub').textContent = '(Base × 1.21) + 70€ envio · 1€=$' + rateUSD.toFixed(4);
