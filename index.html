@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calculadora · Rizia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #B8955A;
+    --gold-light: #D4AF7A;
+    --dark: #1A1410;
+    --mid: #6B5B45;
+    --bg: #FAF7F2;
+    --white: #FFFFFF;
+    --green: #2E7D52;
+    --green-bg: #EAF4EE;
+    --green-border: rgba(46,125,82,0.25);
+    --blue: #1A5276;
+    --blue-bg: #EAF2F8;
+    --blue-border: rgba(26,82,118,0.2);
+    --euro-bg: #FDF6EC;
+    --gold-border: rgba(184,149,90,0.3);
+  }
+
+  html, body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    background: var(--dark);
+    padding: 28px 24px 20px;
+    text-align: center;
+    position: relative;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+  }
+  .header-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--white);
+  }
+  .header-title span { color: var(--gold-light); font-weight: 600; }
+
+  main {
+    flex: 1;
+    padding: 24px 20px 48px;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 1px solid rgba(184,149,90,0.15);
+    box-shadow: 0 2px 16px rgba(26,20,16,0.06);
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .sym {
+    position: absolute;
+    left: 16px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: var(--gold);
+    pointer-events: none;
+    line-height: 1;
+  }
+  .big-input {
+    width: 100%;
+    padding: 16px 16px 16px 44px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 300;
+    color: var(--dark);
+    background: var(--euro-bg);
+    border: 1.5px solid var(--gold-border);
+    border-radius: 12px;
+    outline: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .big-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,149,90,0.1); }
+  .big-input::placeholder { color: rgba(107,91,69,0.3); }
+  .note { margin-top: 8px; font-size: 11.5px; color: var(--mid); text-align: right; opacity: 0.75; }
+
+  /* BRL rate row */
+  .rate-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .rate-flag { font-size: 22px; flex-shrink: 0; }
+  .rate-label-wrap { flex: 1; }
+  .rate-label-main {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .rate-label-sub { font-size: 11px; color: var(--mid); opacity: 0.7; }
+  .rate-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--white);
+    border: 1.5px solid var(--green-border);
+    border-radius: 10px;
+    padding: 0 10px 0 8px;
+    height: 44px;
+  }
+  .rate-sym {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--green);
+    line-height: 1;
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+  #brl-rate {
+    width: 76px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--green);
+    background: transparent;
+    border: none;
+    outline: none;
+    -webkit-appearance: none;
+    text-align: right;
+  }
+  .rate-input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 2px rgba(46,125,82,0.1); }
+
+  /* divider label */
+  .divider-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--mid);
+    padding-left: 4px;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  /* result cards */
+  .result-card {
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s;
+    border: 1px solid transparent;
+  }
+  .result-card:active { transform: scale(0.975); }
+  .result-card.euros { background: var(--euro-bg); border-color: var(--gold-border); }
+  .result-card.reais { background: var(--green-bg); border-color: var(--green-border); }
+  .result-card.dollars { background: var(--blue-bg); border-color: var(--blue-border); }
+
+  .rc-left { display: flex; flex-direction: column; gap: 3px; }
+  .rc-flag { font-size: 20px; margin-bottom: 2px; line-height: 1; }
+  .rc-label { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; }
+  .euros .rc-label { color: var(--gold); }
+  .reais .rc-label { color: var(--green); }
+  .dollars .rc-label { color: var(--blue); }
+  .rc-sub { font-size: 11px; color: var(--mid); opacity: 0.65; }
+
+  .rc-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 600;
+    text-align: right;
+  }
+  .euros .rc-value { color: var(--dark); }
+  .reais .rc-value { color: var(--green); }
+  .dollars .rc-value { color: var(--blue); }
+  .rc-value.empty { font-size: 22px; font-weight: 300; opacity: 0.2; }
+  .rc-value.waiting { font-size: 14px; font-weight: 400; opacity: 0.5; color: var(--mid) !important; }
+
+  .copy-hint {
+    position: absolute;
+    top: 7px; right: 12px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .euros .copy-hint { color: var(--gold); }
+  .reais .copy-hint { color: var(--green); }
+  .dollars .copy-hint { color: var(--blue); }
+  .result-card.copied .copy-hint { opacity: 1; }
+
+  .btn-clear {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px;
+    background: transparent;
+    border: 1.5px solid var(--gold-border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mid);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: all 0.2s;
+  }
+  .btn-clear:active { background: rgba(184,149,90,0.08); color: var(--gold); border-color: var(--gold); }
+
+  .pop { animation: popVal 0.25s cubic-bezier(0.34,1.56,0.64,1) both; }
+  @keyframes popVal {
+    from { transform: scale(0.93); opacity: 0.5; }
+    to { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Calculadora de preços</div>
+  <div class="header-title"><span>Rizia</span> Personal Shopper</div>
+</header>
+
+<main>
+
+  <!-- PREÇO BASE -->
+  <div class="card">
+    <span class="section-label">Preço base do artigo</span>
+    <div class="input-wrap">
+      <span class="sym">€</span>
+      <input type="number" id="preco-base" class="big-input" placeholder="0.00" inputmode="decimal" autocomplete="off">
+    </div>
+    <div class="note">+ 21% comissão · +70€ envio (BRL/USD) · +40€ envio (€)</div>
+  </div>
+
+  <!-- TAXA BRL -->
+  <div class="rate-row">
+    <div class="rate-flag">🇧🇷</div>
+    <div class="rate-label-wrap">
+      <span class="rate-label-main">Taxa EUR → BRL</span>
+      <span class="rate-label-sub">melhorcambio.com</span>
+    </div>
+    <div class="rate-input-wrap">
+      <span class="rate-sym">1€ =</span>
+      <input type="number" id="brl-rate" placeholder="0.00" inputmode="decimal" autocomplete="off" step="0.0001">
+    </div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <span class="divider-label">Resultado</span>
+
+  <!-- EUROS (España) -->
+  <div class="result-card euros" onclick="copyValue('euros')">
+    <span class="copy-hint">Copiado ✓</span>
+    <div class="rc-left">
+      <div class="rc-flag">🇪🇸</div>
+      <div class="rc-label">Euros</div>
+      <div class="rc-sub">(Base × 1.21) + 40€ envio</div>
+    </div>
+    <div class="rc-value empty" id="val-eur">—</div>
+  </div>
+
+  <!-- REAIS -->
+  <div class="result-card reais" onclick="copyValue('reais')">
+    <span class="copy-hint">Copiado ✓</span>
+    <div class="rc-left">
+      <div class="rc-flag">🇧🇷</div>
+      <div class="rc-label">Reais</div>
+      <div class="rc-sub" id="brl-sub">(Base × 1.21) + 70€ envio</div>
+    </div>
+    <div class="rc-value empty" id="val-brl">—</div>
+  </div>
+
+  <!-- DÓLARES -->
+  <div class="result-card dollars" onclick="copyValue('dollars')">
+    <span class="copy-hint">Copiado ✓</span>
+    <div class="rc-left">
+      <div class="rc-flag">🇺🇸</div>
+      <div class="rc-label">Dólares</div>
+      <div class="rc-sub" id="usd-sub">(Base × 1.21) + 70€ envio</div>
+    </div>
+    <div class="rc-value empty" id="val-usd">—</div>
+  </div>
+
+  <button class="btn-clear" onclick="clearAll()">Limpar</button>
+
+</main>
+
+<script>
+  const COMM = 1.21;
+  const ENVIO_INTL = 70;  // BRL y USD
+  const ENVIO_ES = 40;    // Euros España
+
+  let rateUSD = null;
+  let vals = { euros: null, reais: null, dollars: null };
+
+  async function fetchUSD() {
+    try {
+      const r = await fetch('https://api.frankfurter.app/latest?from=EUR&to=USD');
+      const d = await r.json();
+      rateUSD = d.rates.USD;
+      document.getElementById('usd-sub').textContent = '(Base × 1.21) + 70€ envio · 1€=$' + rateUSD.toFixed(4);
+      calculate();
+    } catch(e) {
+      document.getElementById('usd-sub').textContent = 'Erro ao carregar taxa';
+    }
+  }
+
+  function roundUp(n) { return Math.ceil(n); }
+
+  function fmtBRL(n) {
+    return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtEUR(n) {
+    return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+  function fmtUSD(n) {
+    return '$ ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function setVal(id, text, key, raw) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.classList.remove('empty', 'waiting', 'pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+    vals[key] = raw;
+  }
+
+  function clearVals() {
+    ['val-eur','val-brl','val-usd'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = '—';
+      el.className = 'rc-value empty';
+    });
+    vals = { euros: null, reais: null, dollars: null };
+  }
+
+  function calculate() {
+    const base = parseFloat(document.getElementById('preco-base').value);
+    const brlRate = parseFloat(document.getElementById('brl-rate').value);
+
+    if (!base || base <= 0) { clearVals(); return; }
+
+    // Euros España: (base + 40) × 1.21
+    // Euros España: (base × 1.21) + 40
+    const eurFinal = (base * COMM) + ENVIO_ES;
+    const eurRounded = roundUp(eurFinal);
+    setVal('val-eur', fmtEUR(eurRounded), 'euros', eurRounded);
+
+    // Base internacional: (base × 1.21) + 70
+    const baseIntl = (base * COMM) + ENVIO_INTL;
+
+    // BRL
+    if (brlRate && brlRate > 0) {
+      const brlRounded = roundUp(baseIntl * brlRate);
+      setVal('val-brl', fmtBRL(brlRounded), 'reais', brlRounded);
+      document.getElementById('brl-sub').textContent = '(Base × 1.21) + 70€ envio · 1€=R$' + brlRate.toFixed(4);
+    } else {
+      const el = document.getElementById('val-brl');
+      el.textContent = 'Informe a taxa ↑';
+      el.className = 'rc-value waiting';
+      vals.reais = null;
+    }
+
+    // USD
+    if (rateUSD) {
+      const usdRounded = roundUp(baseIntl * rateUSD);
+      setVal('val-usd', fmtUSD(usdRounded), 'dollars', usdRounded);
+    } else {
+      document.getElementById('val-usd').textContent = '...';
+    }
+  }
+
+  function clearAll() {
+    document.getElementById('preco-base').value = '';
+    clearVals();
+    document.getElementById('preco-base').focus();
+  }
+
+  function copyValue(type) {
+    const v = vals[type];
+    if (v === null) return;
+    navigator.clipboard.writeText(v.toFixed(2)).catch(() => {});
+    const cards = document.querySelectorAll('.result-card');
+    const idx = { euros: 0, reais: 1, dollars: 2 };
+    cards[idx[type]].classList.add('copied');
+    setTimeout(() => cards[idx[type]].classList.remove('copied'), 1500);
+  }
+
+  document.getElementById('preco-base').addEventListener('input', calculate);
+  document.getElementById('brl-rate').addEventListener('input', calculate);
+
+  const saved = localStorage.getItem('brl-rate');
+  if (saved) document.getElementById('brl-rate').value = saved;
+
+  document.getElementById('brl-rate').addEventListener('change', function() {
+    localStorage.setItem('brl-rate', this.value);
+  });
+
+  fetchUSD();
+  setInterval(fetchUSD, 5 * 60 * 1000);
+</script>
+</body>
+</html>
